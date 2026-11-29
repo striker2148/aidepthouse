@@ -1,106 +1,62 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AICodeHub</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AICodeHub</title><style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    margin: 0;
+    padding: 20px;
+}
+header {
+    background: #172554;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    border-radius: 12px;
+}
+.card {
+    max-width: 900px;
+    margin: 25px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+}
+h2 { color: #172554; }
+textarea {
+    width: 100%;
+    height: 500px;
+    box-sizing: border-box;
+    background: #111827;
+    color: #d1fae5;
+    padding: 15px;
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 13px;
+}
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+</style></head><body><header>
+<h1>🤖 AICodeHub</h1>
+<p>Your AI Practical Code Library</p>
+</header><div class="card">
+<h2>AI Practical 1</h2>
+<h3>Housing Price Prediction Using Artificial Neural Network</h3><button onclick="copyCode()">📋 Copy Code</button>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            margin: 0;
-            padding: 20px;
-        }
-
-        header {
-            background: #172554;
-            color: white;
-            text-align: center;
-            padding: 25px;
-            border-radius: 12px;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 25px auto;
-        }
-
-        .card {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px #00000015;
-        }
-
-        h2 {
-            color: #172554;
-        }
-
-        textarea {
-            width: 100%;
-            height: 500px;
-            box-sizing: border-box;
-            background: #111827;
-            color: #d1fae5;
-            padding: 15px;
-            border: none;
-            border-radius: 8px;
-            font-family: monospace;
-            font-size: 13px;
-            line-height: 1.5;
-            resize: vertical;
-        }
-
-        button {
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 12px 22px;
-            border-radius: 7px;
-            cursor: pointer;
-            margin: 12px 0;
-            font-size: 15px;
-        }
-
-        button:hover {
-            background: #1d4ed8;
-        }
-
-        footer {
-            text-align: center;
-            margin-top: 30px;
-            color: #64748b;
-        }
-    </style>
-</head>
-
-<body>
-
-<header>
-    <h1>🤖 AICodeHub</h1>
-    <p>Your AI Practical Code Library</p>
-</header>
-
-<div class="container">
-
-    <div class="card">
-        <h2>AI Practical 1</h2>
-        <h3>Housing Price Prediction Using Artificial Neural Network</h3>
-
-        <button onclick="copyCode()">📋 Copy Code</button>
-
-        <textarea id="code" readonly>
-# ============================================================
+<textarea id="code" readonly>
 # HOUSING PRICE PREDICTION USING ARTIFICIAL NEURAL NETWORK
-# ============================================================
 
-# 1. IMPORT REQUIRED LIBRARIES
-
+# 1. IMPORT LIBRARIES
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-
 import tensorflow as tf
 
 from sklearn.datasets import fetch_california_housing
@@ -111,11 +67,8 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Dense
 
-
-# 2. LOAD THE DATASET
-
+# 2. LOAD DATASET
 housing = fetch_california_housing()
-
 X = pd.DataFrame(housing.data, columns=housing.feature_names)
 y = housing.target
 
@@ -123,44 +76,32 @@ print("Dataset Loaded Successfully")
 print(X.head())
 print("Dataset Shape:", X.shape)
 
-
-# 3. SPLIT THE DATASET
-
+# 3. SPLIT DATASET
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42
 )
 
-
 # 4. FEATURE SCALING
-
 scaler = StandardScaler()
-
 X_train = scaler.fit_transform(X_train)
 X_test = scaler.transform(X_test)
 
-
-# 5. BUILD ARTIFICIAL NEURAL NETWORK
-
+# 5. BUILD ANN MODEL
 model = Sequential([
     Dense(64, activation='relu', input_shape=(8,)),
     Dense(32, activation='relu'),
     Dense(1, activation='linear')
 ])
 
-
-# 6. COMPILE THE MODEL
-
+# 6. COMPILE MODEL
 model.compile(
     optimizer='adam',
     loss='mse',
     metrics=['mae']
 )
-
 model.summary()
 
-
-# 7. TRAIN THE MODEL
-
+# 7. TRAIN MODEL
 history = model.fit(
     X_train, y_train,
     epochs=50,
@@ -169,23 +110,16 @@ history = model.fit(
     verbose=1
 )
 
-
-# 8. EVALUATE THE MODEL
-
+# 8. EVALUATE MODEL
 test_loss, test_mae = model.evaluate(X_test, y_test)
-
 print("Test Loss:", test_loss)
 print("Test MAE:", test_mae)
 print("MAE in Dollars:", test_mae * 100000)
 
-
 # 9. MAKE PREDICTIONS
-
 y_pred = model.predict(X_test).flatten()
 
-
-# 10. CALCULATE PERFORMANCE METRICS
-
+# 10. PERFORMANCE METRICS
 mae = mean_absolute_error(y_test, y_pred)
 mse = mean_squared_error(y_test, y_pred)
 rmse = np.sqrt(mse)
@@ -196,17 +130,63 @@ print("MSE:", mse)
 print("RMSE:", rmse)
 print("R2 Score:", r2)
 
-
 # 11. COMPARE ACTUAL AND PREDICTED PRICES
-
 comparison = pd.DataFrame({
     "Actual Price": y_test[:10] * 100000,
     "Predicted Price": y_pred[:10] * 100000
 })
-
 print(comparison.round(2))
 
-
 # 12. PLOT TRAINING LOSS
+plt.plot(history.history['loss'], label='Training Loss')
+plt.plot(history.history['val_loss'], label='Validation Loss')
+plt.title("Training and Validation Loss")
+plt.xlabel("Epochs")
+plt.ylabel("Loss")
+plt.legend()
+plt.show()
 
-plt.plot(history.history['loss'], label='Training
+# 13. PLOT TRAINING MAE
+plt.plot(history.history['mae'], label='Training MAE')
+plt.plot(history.history['val_mae'], label='Validation MAE')
+plt.title("Training and Validation MAE")
+plt.xlabel("Epochs")
+plt.ylabel("MAE")
+plt.legend()
+plt.show()
+
+# 14. ACTUAL VS PREDICTED GRAPH
+plt.scatter(y_test, y_pred)
+plt.xlabel("Actual Prices")
+plt.ylabel("Predicted Prices")
+plt.title("Actual vs Predicted House Prices")
+plt.show()
+
+# 15. PREDICT NEW HOUSE PRICE
+new_house = np.array([[
+    8.5, 25, 6, 1.2, 1500, 500, 34.05, -118.25
+]])
+
+new_house_scaled = scaler.transform(new_house)
+predicted_price = model.predict(new_house_scaled)
+
+print("Predicted House Price:", predicted_price[0][0] * 100000)
+
+# 16. FINAL RESULTS
+print("Model Training Completed Successfully")
+print("Final MAE:", mae)
+print("Final RMSE:", rmse)
+print("Final R2 Score:", r2)
+</textarea></div><script>
+function copyCode() {
+    const code = document.getElementById("code");
+    navigator.clipboard.writeText(code.value).then(function() {
+        alert("Code Copied Successfully!");
+    }).catch(function() {
+        code.select();
+        document.execCommand("copy");
+        alert("Code Copied Successfully!");
+    });
+}
+</script></body>
+</html>
