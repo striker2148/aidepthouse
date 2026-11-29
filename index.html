@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AICodeHub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial;
+    background: #f2f4f8;
+    margin: 0;
+    padding: 20px;
+}
+
+header {
+    background: #172554;
+    color: white;
+    padding: 25px;
+    text-align: center;
+    border-radius: 12px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 12px;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+pre {
+    background: #111827;
+    color: #4ade80;
+    padding: 15px;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1> AICodeHub </h1>
+<p>My AI Practical Code Library</p>
+</header>
+
+<div class="card">
+<h2>AI Practical 1</h2>
+<p>Housing Price Prediction</p>
+
+<pre id="code1">Your AI code will be added here.</pre>
+
+<button onclick="copyCode('code1')">
+Copy Code
+</button>
+</div>
+
+<script>
+function copyCode(id) {
+    let code = document.getElementById(id).innerText;
+    navigator.clipboard.writeText(code);
+    alert("Code Copied!");
+}
+</script>
+
+</body>
+</html>
