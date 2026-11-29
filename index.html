@@ -1,76 +1,212 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>AICodeHub</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AICodeHub</title>
 
-<style>
-body {
-    font-family: Arial;
-    background: #f2f4f8;
-    margin: 0;
-    padding: 20px;
-}
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 20px;
+        }
 
-header {
-    background: #172554;
-    color: white;
-    padding: 25px;
-    text-align: center;
-    border-radius: 12px;
-}
+        header {
+            background: #172554;
+            color: white;
+            text-align: center;
+            padding: 25px;
+            border-radius: 12px;
+        }
 
-.card {
-    background: white;
-    padding: 20px;
-    margin-top: 20px;
-    border-radius: 12px;
-}
+        .container {
+            max-width: 900px;
+            margin: 25px auto;
+        }
 
-button {
-    background: #2563eb;
-    color: white;
-    border: none;
-    padding: 12px 20px;
-    border-radius: 7px;
-    cursor: pointer;
-}
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000015;
+        }
 
-pre {
-    background: #111827;
-    color: #4ade80;
-    padding: 15px;
-    border-radius: 8px;
-    overflow-x: auto;
-}
-</style>
+        h2 {
+            color: #172554;
+        }
+
+        textarea {
+            width: 100%;
+            height: 500px;
+            box-sizing: border-box;
+            background: #111827;
+            color: #d1fae5;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            resize: vertical;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin: 12px 0;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #64748b;
+        }
+    </style>
 </head>
 
 <body>
 
 <header>
-<h1> AICodeHub </h1>
-<p>My AI Practical Code Library</p>
+    <h1>🤖 AICodeHub</h1>
+    <p>Your AI Practical Code Library</p>
 </header>
 
-<div class="card">
-<h2>AI Practical 1</h2>
-<p>Housing Price Prediction</p>
+<div class="container">
 
-<pre id="code1">Your AI code will be added here.</pre>
+    <div class="card">
+        <h2>AI Practical 1</h2>
+        <h3>Housing Price Prediction Using Artificial Neural Network</h3>
 
-<button onclick="copyCode('code1')">
-Copy Code
-</button>
-</div>
+        <button onclick="copyCode()">📋 Copy Code</button>
 
-<script>
-function copyCode(id) {
-    let code = document.getElementById(id).innerText;
-    navigator.clipboard.writeText(code);
-    alert("Code Copied!");
-}
-</script>
+        <textarea id="code" readonly>
+# ============================================================
+# HOUSING PRICE PREDICTION USING ARTIFICIAL NEURAL NETWORK
+# ============================================================
 
-</body>
-</html>
+# 1. IMPORT REQUIRED LIBRARIES
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+import tensorflow as tf
+
+from sklearn.datasets import fetch_california_housing
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+
+
+# 2. LOAD THE DATASET
+
+housing = fetch_california_housing()
+
+X = pd.DataFrame(housing.data, columns=housing.feature_names)
+y = housing.target
+
+print("Dataset Loaded Successfully")
+print(X.head())
+print("Dataset Shape:", X.shape)
+
+
+# 3. SPLIT THE DATASET
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+
+# 4. FEATURE SCALING
+
+scaler = StandardScaler()
+
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+
+# 5. BUILD ARTIFICIAL NEURAL NETWORK
+
+model = Sequential([
+    Dense(64, activation='relu', input_shape=(8,)),
+    Dense(32, activation='relu'),
+    Dense(1, activation='linear')
+])
+
+
+# 6. COMPILE THE MODEL
+
+model.compile(
+    optimizer='adam',
+    loss='mse',
+    metrics=['mae']
+)
+
+model.summary()
+
+
+# 7. TRAIN THE MODEL
+
+history = model.fit(
+    X_train, y_train,
+    epochs=50,
+    batch_size=32,
+    validation_split=0.2,
+    verbose=1
+)
+
+
+# 8. EVALUATE THE MODEL
+
+test_loss, test_mae = model.evaluate(X_test, y_test)
+
+print("Test Loss:", test_loss)
+print("Test MAE:", test_mae)
+print("MAE in Dollars:", test_mae * 100000)
+
+
+# 9. MAKE PREDICTIONS
+
+y_pred = model.predict(X_test).flatten()
+
+
+# 10. CALCULATE PERFORMANCE METRICS
+
+mae = mean_absolute_error(y_test, y_pred)
+mse = mean_squared_error(y_test, y_pred)
+rmse = np.sqrt(mse)
+r2 = r2_score(y_test, y_pred)
+
+print("MAE:", mae)
+print("MSE:", mse)
+print("RMSE:", rmse)
+print("R2 Score:", r2)
+
+
+# 11. COMPARE ACTUAL AND PREDICTED PRICES
+
+comparison = pd.DataFrame({
+    "Actual Price": y_test[:10] * 100000,
+    "Predicted Price": y_pred[:10] * 100000
+})
+
+print(comparison.round(2))
+
+
+# 12. PLOT TRAINING LOSS
+
+plt.plot(history.history['loss'], label='Training
