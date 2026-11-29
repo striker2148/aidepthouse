@@ -24,15 +24,13 @@ header {
     border-radius: 12px;
 }
 h2 { color: #172554; }
-textarea {
-    width: 100%;
-    height: 500px;
-    box-sizing: border-box;
+pre {
     background: #111827;
     color: #d1fae5;
     padding: 15px;
     border-radius: 8px;
-    font-family: monospace;
+    overflow-x: auto;
+    white-space: pre;
     font-size: 13px;
 }
 button {
@@ -50,10 +48,13 @@ button {
 <h2>AI Practical 1</h2>
 <h3>Housing Price Prediction Using Artificial Neural Network</h3><button onclick="copyCode()">📋 Copy Code</button>
 
-<textarea id="code" readonly>
+<pre id="code"># ============================================================
 # HOUSING PRICE PREDICTION USING ARTIFICIAL NEURAL NETWORK
+# ============================================================
 
-# 1. IMPORT LIBRARIES
+
+# 1. IMPORT REQUIRED LIBRARIES
+
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -62,129 +63,307 @@ import tensorflow as tf
 from sklearn.datasets import fetch_california_housing
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+from sklearn.metrics import (
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+)
 
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Dense
 
-# 2. LOAD DATASET
+
+# 2. LOAD THE HOUSING DATASET
+
 housing = fetch_california_housing()
-X = pd.DataFrame(housing.data, columns=housing.feature_names)
-y = housing.target
 
-print("Dataset Loaded Successfully")
-print(X.head())
-print("Dataset Shape:", X.shape)
-
-# 3. SPLIT DATASET
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42
+X = pd.DataFrame(
+    housing.data,
+    columns=housing.feature_names
 )
 
-# 4. FEATURE SCALING
-scaler = StandardScaler()
-X_train = scaler.fit_transform(X_train)
-X_test = scaler.transform(X_test)
+y = housing.target
 
-# 5. BUILD ANN MODEL
+print("Dataset Loaded Successfully!")
+
+print("\nFirst Five Records:")
+print(X.head())
+
+print("\nDataset Shape:", X.shape)
+
+
+# 3. SPLIT DATASET INTO TRAINING AND TESTING DATA
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+print("\nTraining Data Shape:", X_train.shape)
+print("Testing Data Shape:", X_test.shape)
+
+
+# 4. FEATURE SCALING
+
+scaler = StandardScaler()
+
+X_train_scaled = scaler.fit_transform(X_train)
+
+X_test_scaled = scaler.transform(X_test)
+
+print("\nFeature Scaling Completed!")
+
+
+# 5. BUILD ARTIFICIAL NEURAL NETWORK
+
 model = Sequential([
+
+    # Input Layer and First Hidden Layer
     Dense(64, activation='relu', input_shape=(8,)),
+
+    # Second Hidden Layer
     Dense(32, activation='relu'),
+
+    # Output Layer
     Dense(1, activation='linear')
+
 ])
 
-# 6. COMPILE MODEL
+
+# 6. COMPILE THE MODEL
+
 model.compile(
     optimizer='adam',
     loss='mse',
     metrics=['mae']
 )
+
+print("\nANN Model Architecture:")
+
 model.summary()
 
-# 7. TRAIN MODEL
+
+# 7. TRAIN THE NEURAL NETWORK
+
 history = model.fit(
-    X_train, y_train,
+    X_train_scaled,
+    y_train,
     epochs=50,
     batch_size=32,
     validation_split=0.2,
     verbose=1
 )
 
-# 8. EVALUATE MODEL
-test_loss, test_mae = model.evaluate(X_test, y_test)
-print("Test Loss:", test_loss)
-print("Test MAE:", test_mae)
-print("MAE in Dollars:", test_mae * 100000)
+print("\nModel Training Completed!")
 
-# 9. MAKE PREDICTIONS
-y_pred = model.predict(X_test).flatten()
 
-# 10. PERFORMANCE METRICS
+# 8. EVALUATE THE MODEL
+
+test_loss, test_mae = model.evaluate(
+    X_test_scaled,
+    y_test,
+    verbose=0
+)
+
+print("\n========== MODEL EVALUATION ==========")
+
+print("Test Loss (MSE):", test_loss)
+
+print("Model MAE:", test_mae)
+
+print("Model MAE in Dollars:", test_mae * 100000)
+
+
+# 9. PREDICT HOUSING PRICES
+
+y_pred = model.predict(X_test_scaled).flatten()
+
+
+# 10. CALCULATE PERFORMANCE METRICS
+
 mae = mean_absolute_error(y_test, y_pred)
+
 mse = mean_squared_error(y_test, y_pred)
+
 rmse = np.sqrt(mse)
+
 r2 = r2_score(y_test, y_pred)
 
-print("MAE:", mae)
-print("MSE:", mse)
-print("RMSE:", rmse)
+print("\n========== MODEL PERFORMANCE ==========")
+
+print("Mean Absolute Error (MAE):", mae)
+
+print("Mean Absolute Error in Dollars:", mae * 100000)
+
+print("Mean Squared Error (MSE):", mse)
+
+print("Root Mean Squared Error (RMSE):", rmse)
+
 print("R2 Score:", r2)
 
+
 # 11. COMPARE ACTUAL AND PREDICTED PRICES
+
 comparison = pd.DataFrame({
-    "Actual Price": y_test[:10] * 100000,
-    "Predicted Price": y_pred[:10] * 100000
+
+    'Actual Price ($)': y_test[:10] * 100000,
+
+    'Predicted Price ($)': y_pred[:10] * 100000
+
 })
+
+print("\n========== ACTUAL VS PREDICTED PRICES ==========")
+
 print(comparison.round(2))
 
-# 12. PLOT TRAINING LOSS
-plt.plot(history.history['loss'], label='Training Loss')
-plt.plot(history.history['val_loss'], label='Validation Loss')
-plt.title("Training and Validation Loss")
-plt.xlabel("Epochs")
-plt.ylabel("Loss")
+
+# 12. PLOT TRAINING LOSS VS VALIDATION LOSS
+
+plt.figure(figsize=(8, 5))
+
+plt.plot(
+    history.history['loss'],
+    label='Training Loss'
+)
+
+plt.plot(
+    history.history['val_loss'],
+    label='Validation Loss'
+)
+
+plt.xlabel('Epochs')
+
+plt.ylabel('Loss (MSE)')
+
+plt.title('Training Loss vs Validation Loss')
+
 plt.legend()
+
+plt.grid(True)
+
 plt.show()
 
-# 13. PLOT TRAINING MAE
-plt.plot(history.history['mae'], label='Training MAE')
-plt.plot(history.history['val_mae'], label='Validation MAE')
-plt.title("Training and Validation MAE")
-plt.xlabel("Epochs")
-plt.ylabel("MAE")
+
+# 13. PLOT TRAINING MAE VS VALIDATION MAE
+
+plt.figure(figsize=(8, 5))
+
+plt.plot(
+    history.history['mae'],
+    label='Training MAE'
+)
+
+plt.plot(
+    history.history['val_mae'],
+    label='Validation MAE'
+)
+
+plt.xlabel('Epochs')
+
+plt.ylabel('Mean Absolute Error (MAE)')
+
+plt.title('Training MAE vs Validation MAE')
+
 plt.legend()
+
+plt.grid(True)
+
 plt.show()
 
-# 14. ACTUAL VS PREDICTED GRAPH
-plt.scatter(y_test, y_pred)
-plt.xlabel("Actual Prices")
-plt.ylabel("Predicted Prices")
-plt.title("Actual vs Predicted House Prices")
+
+# 14. PLOT ACTUAL VS PREDICTED PRICES
+
+plt.figure(figsize=(8, 5))
+
+plt.scatter(
+    y_test,
+    y_pred,
+    alpha=0.4
+)
+
+plt.xlabel('Actual House Prices')
+
+plt.ylabel('Predicted House Prices')
+
+plt.title('Actual vs Predicted Housing Prices')
+
+plt.grid(True)
+
 plt.show()
 
-# 15. PREDICT NEW HOUSE PRICE
+
+# 15. PREDICT THE PRICE OF A NEW HOUSE
+
+# Feature order:
+# MedInc, HouseAge, AveRooms, AveBedrms,
+# Population, AveOccup, Latitude, Longitude
+
 new_house = np.array([[
-    8.5, 25, 6, 1.2, 1500, 500, 34.05, -118.25
+
+    8.5,       # Median Income
+
+    25.0,      # House Age
+
+    6.0,       # Average Rooms
+
+    1.2,       # Average Bedrooms
+
+    1500.0,    # Population
+
+    500.0,     # Average Occupancy
+
+    34.05,     # Latitude
+
+    -118.25    # Longitude
+
 ]])
 
+
+# Scale new house data
+
 new_house_scaled = scaler.transform(new_house)
+
+
+# Predict house price
+
 predicted_price = model.predict(new_house_scaled)
 
-print("Predicted House Price:", predicted_price[0][0] * 100000)
 
-# 16. FINAL RESULTS
-print("Model Training Completed Successfully")
-print("Final MAE:", mae)
-print("Final RMSE:", rmse)
-print("Final R2 Score:", r2)
-</textarea></div><script>
+# Convert into dollars
+
+price = predicted_price[0][0] * 100000
+
+
+print("\n========== NEW HOUSE PRICE PREDICTION ==========")
+
+print("Predicted House Price: $", round(price, 2))
+
+
+# 16. FINAL MODEL RESULTS
+
+print("\n========================================")
+
+print("HOUSING PRICE PREDICTION COMPLETED")
+
+print("========================================")
+
+print("Model MAE:", round(mae, 4))
+
+print("Model MAE in Dollars:", round(mae * 100000, 2))
+
+print("Model MSE:", round(mse, 4))
+
+print("Model RMSE:", round(rmse, 4))
+
+print("Model R2 Score:", round(r2, 4))
+
+print("========================================")</pre></div><script>
 function copyCode() {
-    const code = document.getElementById("code");
-    navigator.clipboard.writeText(code.value).then(function() {
-        alert("Code Copied Successfully!");
-    }).catch(function() {
-        code.select();
-        document.execCommand("copy");
+    const code = document.getElementById("code").innerText;
+    navigator.clipboard.writeText(code).then(function() {
         alert("Code Copied Successfully!");
     });
 }
